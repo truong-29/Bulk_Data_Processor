@@ -1,0 +1,230 @@
+/**
+ * Cross-Browser Compatibility Fixes
+ * Requirements: 5.1 - Cross-browser compatibility (Chrome, Firefox, Safari, Edge)
+ * 
+ * This file contains manual fixes for cross-browser issues that autoprefixer
+ * may not handle automatically.
+ */
+
+/* ========================================
+ * Flexbox Fixes for older browsers
+ * ======================================== */
+
+/* Safari flexbox gap fallback */
+@supports not (gap: 1rem) {
+  .flex-gap-fallback > * + * {
+    margin-left: var(--spacing-md);
+  }
+  
+  .flex-gap-fallback-vertical > * + * {
+    margin-top: var(--spacing-md);
+  }
+}
+
+/* ========================================
+ * Scrollbar Styling - Firefox
+ * ======================================== */
+
+/* Firefox scrollbar styling */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 var(--color-border-light);
+}
+
+/* ========================================
+ * Form Input Fixes
+ * ======================================== */
+
+/* Remove default appearance for inputs across browsers */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+input[type="tel"],
+input[type="url"],
+select,
+textarea {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+/* Fix for Safari date input */
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"] {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+/* Remove Safari's default styling for search inputs */
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+}
+
+/* Fix for Edge/IE number input spinners */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* ========================================
+ * Button Fixes
+ * ======================================== */
+
+/* Remove default button styling */
+button {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+/* Fix for Safari button text color */
+button::-moz-focus-inner {
+  border: 0;
+  padding: 0;
+}
+
+/* ========================================
+ * Text Truncation - Multi-line
+ * ======================================== */
+
+/* Line clamp fallback for Firefox (older versions) */
+@supports not (-webkit-line-clamp: 2) {
+  .line-clamp-2 {
+    overflow: hidden;
+    max-height: calc(var(--line-height-normal) * 2em);
+  }
+  
+  .line-clamp-3 {
+    overflow: hidden;
+    max-height: calc(var(--line-height-normal) * 3em);
+  }
+}
+
+/* ========================================
+ * Animation Fixes
+ * ======================================== */
+
+/* Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ========================================
+ * Focus Visible Polyfill
+ * ======================================== */
+
+/* Focus visible for keyboard navigation */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* ========================================
+ * Safari-specific Fixes
+ * ======================================== */
+
+/* Fix for Safari sticky positioning */
+@supports (-webkit-touch-callout: none) {
+  .sticky-header {
+    position: -webkit-sticky;
+    position: sticky;
+  }
+}
+
+/* Fix for Safari backdrop-filter */
+@supports (-webkit-backdrop-filter: blur(10px)) or (backdrop-filter: blur(10px)) {
+  .backdrop-blur {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+}
+
+/* ========================================
+ * Grid Fixes
+ * ======================================== */
+
+/* IE11 Grid fallback - not needed for modern browsers but included for reference */
+@supports not (display: grid) {
+  .grid-fallback {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  
+  .grid-fallback > * {
+    flex: 1 1 300px;
+  }
+}
+
+/* ========================================
+ * Color Scheme Support
+ * ======================================== */
+
+/* Support for system color scheme */
+:root {
+  color-scheme: light;
+}
+
+/* ========================================
+ * Touch Action Fixes
+ * ======================================== */
+
+/* Prevent double-tap zoom on touch devices */
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+/* ========================================
+ * Safe Area Insets (for notched devices)
+ * ======================================== */
+
+/* Support for devices with notches (iPhone X+) */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  
+  .safe-area-top {
+    padding-top: env(safe-area-inset-top);
+  }
+}
+
+/* ========================================
+ * High Contrast Mode Support
+ * ======================================== */
+
+@media (forced-colors: active) {
+  .btn-primary,
+  .btn-danger,
+  .btn-success {
+    border: 2px solid currentColor;
+  }
+  
+  .status-badge {
+    border: 1px solid currentColor;
+  }
+}

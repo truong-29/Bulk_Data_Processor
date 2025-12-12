@@ -1,0 +1,114 @@
+/**
+ * StatsCard Component Styles
+ * Requirements: 1.1, 2.1, 5.1, 5.2
+ */
+
+.stats-card {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--card-padding);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition-normal), transform var(--transition-normal);
+}
+
+.stats-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+/* Icon Wrapper */
+.stats-card__icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.stats-card__icon {
+  font-size: 1.5rem;
+}
+
+/* Content */
+.stats-card__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+
+.stats-card__label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.stats-card__value {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+  line-height: var(--line-height-tight);
+}
+
+/* Trend */
+.stats-card__trend {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.stats-card__trend--up {
+  color: var(--color-success);
+}
+
+.stats-card__trend--down {
+  color: var(--color-error);
+}
+
+/* Color Variants */
+.stats-card--blue .stats-card__icon-wrapper {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.stats-card--green .stats-card__icon-wrapper {
+  background: var(--color-success-light);
+  color: var(--color-success);
+}
+
+.stats-card--yellow .stats-card__icon-wrapper {
+  background: var(--color-warning-light);
+  color: var(--color-warning);
+}
+
+.stats-card--red .stats-card__icon-wrapper {
+  background: var(--color-error-light);
+  color: var(--color-error);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .stats-card {
+    padding: var(--card-padding-sm);
+  }
+
+  .stats-card__icon-wrapper {
+    width: 40px;
+    height: 40px;
+  }
+
+  .stats-card__icon {
+    font-size: 1.25rem;
+  }
+
+  .stats-card__value {
+    font-size: var(--font-size-lg);
+  }
+}

@@ -1,0 +1,285 @@
+.import-progress-container {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+}
+
+/* Header */
+.import-progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #e2e8f0;
+  transition: background-color 0.3s ease;
+}
+
+.import-progress-header.status-pending {
+  background: #f8fafc;
+}
+
+.import-progress-header.status-processing {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+}
+
+.import-progress-header.status-completed {
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+}
+
+.import-progress-header.status-failed {
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.status-icon {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.status-icon i {
+  display: block;
+}
+
+.status-completed .status-icon {
+  color: #22c55e;
+}
+
+.status-failed .status-icon {
+  color: #dc2626;
+}
+
+.status-processing .status-icon {
+  color: #3b82f6;
+}
+
+.status-pending .status-icon {
+  color: #f59e0b;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.header-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.import-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0;
+}
+
+.import-status {
+  font-size: 0.8125rem;
+  color: #64748b;
+  margin: 0;
+}
+
+.status-completed .import-status {
+  color: #166534;
+}
+
+.status-failed .import-status {
+  color: #b91c1c;
+}
+
+.cancel-button {
+  padding: 0.5rem 1rem;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cancel-button:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #475569;
+}
+
+/* Progress Section */
+.progress-section {
+  padding: 0;
+}
+
+/* Batch Info */
+.batch-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+}
+
+.batch-icon {
+  font-size: 1rem;
+  color: #3b82f6;
+}
+
+.batch-icon i {
+  display: block;
+}
+
+.batch-text {
+  font-size: 0.8125rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* Completion Summary */
+.completion-summary {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  padding: 1rem 1.25rem;
+  background: #f0fdf4;
+  border-top: 1px solid #86efac;
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.summary-icon {
+  font-size: 1.25rem;
+}
+
+.summary-icon i {
+  display: block;
+}
+
+.summary-item.success .summary-icon {
+  color: #22c55e;
+}
+
+.summary-item.warning .summary-icon {
+  color: #f59e0b;
+}
+
+.summary-label {
+  font-size: 0.6875rem;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.summary-value {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #1e293b;
+  font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+}
+
+.summary-item.success .summary-value {
+  color: #166534;
+}
+
+.summary-item.warning .summary-value {
+  color: #92400e;
+}
+
+/* Failure Summary */
+.failure-summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: #fef2f2;
+  border-top: 1px solid #fca5a5;
+}
+
+.failure-icon {
+  font-size: 2rem;
+  color: #dc2626;
+}
+
+.failure-icon i {
+  display: block;
+}
+
+.failure-content h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #b91c1c;
+  margin: 0 0 0.25rem 0;
+}
+
+.failure-content p {
+  font-size: 0.8125rem;
+  color: #7f1d1d;
+  margin: 0;
+}
+
+/* Errors Section */
+.errors-section {
+  border-top: 1px solid #e2e8f0;
+}
+
+.errors-header {
+  padding: 0.75rem 1.25rem;
+  background: #fffbeb;
+  border-bottom: 1px solid #fde68a;
+}
+
+.errors-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #92400e;
+  margin: 0;
+}
+
+.errors-icon {
+  font-size: 1rem;
+  color: #f59e0b;
+}
+
+.errors-icon i {
+  display: block;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .import-progress-header {
+    flex-direction: column;
+    gap: 1rem;
+    text-align: center;
+  }
+
+  .header-content {
+    flex-direction: column;
+  }
+
+  .completion-summary {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .failure-summary {
+    flex-direction: column;
+    text-align: center;
+  }
+}

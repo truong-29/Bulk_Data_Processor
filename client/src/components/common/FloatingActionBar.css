@@ -1,0 +1,176 @@
+/**
+ * FloatingActionBar Component Styles
+ * Requirements: 2.5
+ */
+
+.floating-action-bar {
+  position: fixed;
+  bottom: var(--spacing-lg, 1.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-sticky, 100);
+  animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.floating-action-bar-content {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg, 1.5rem);
+  padding: var(--spacing-sm, 0.5rem) var(--spacing-md, 1rem);
+  background: var(--color-bg-card, #ffffff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: var(--shadow-xl, 0 10px 15px rgba(0, 0, 0, 0.05), 0 4px 6px rgba(0, 0, 0, 0.05));
+}
+
+.floating-action-bar-info {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md, 1rem);
+  padding-right: var(--spacing-md, 1rem);
+  border-right: 1px solid var(--color-border-light, #f1f5f9);
+}
+
+.selected-count {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm, 0.5rem);
+  font-size: var(--font-size-base, 0.875rem);
+  font-weight: var(--font-weight-medium, 500);
+  color: var(--color-text-primary, #0f172a);
+}
+
+.selected-count i {
+  color: var(--color-primary, #3b82f6);
+  font-size: var(--font-size-md, 1rem);
+}
+
+.clear-selection-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs, 0.25rem);
+  padding: var(--spacing-xs, 0.25rem) var(--spacing-sm, 0.5rem);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm, 6px);
+  font-size: var(--font-size-sm, 0.75rem);
+  color: var(--color-text-muted, #64748b);
+  cursor: pointer;
+  transition: all var(--transition-fast, 0.15s ease);
+}
+
+.clear-selection-btn:hover {
+  background: var(--color-bg, #f1f5f9);
+  color: var(--color-text-secondary, #475569);
+}
+
+.clear-selection-btn i {
+  font-size: var(--font-size-xs, 0.6875rem);
+}
+
+.floating-action-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm, 0.5rem);
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm, 0.5rem);
+  padding: var(--spacing-sm, 0.5rem) var(--spacing-md, 1rem);
+  height: var(--button-height-sm, 32px);
+  border-radius: var(--radius-md, 8px);
+  font-size: var(--font-size-sm, 0.75rem);
+  font-weight: var(--font-weight-medium, 500);
+  cursor: pointer;
+  transition: all var(--transition-fast, 0.15s ease);
+  border: 1px solid transparent;
+}
+
+.action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.action-btn i {
+  font-size: var(--font-size-sm, 0.75rem);
+}
+
+/* Primary variant */
+.action-btn-primary {
+  background: var(--color-primary, #3b82f6);
+  color: white;
+  border-color: var(--color-primary, #3b82f6);
+}
+
+.action-btn-primary:hover:not(:disabled) {
+  background: var(--color-primary-hover, #2563eb);
+  border-color: var(--color-primary-hover, #2563eb);
+}
+
+/* Danger variant */
+.action-btn-danger {
+  background: var(--color-error, #dc2626);
+  color: white;
+  border-color: var(--color-error, #dc2626);
+}
+
+.action-btn-danger:hover:not(:disabled) {
+  background: var(--color-error-dark, #b91c1c);
+  border-color: var(--color-error-dark, #b91c1c);
+}
+
+/* Secondary variant */
+.action-btn-secondary {
+  background: var(--color-bg-card, #ffffff);
+  color: var(--color-text-secondary, #475569);
+  border-color: var(--color-border, #e2e8f0);
+}
+
+.action-btn-secondary:hover:not(:disabled) {
+  background: var(--color-bg, #f1f5f9);
+  border-color: var(--color-border, #e2e8f0);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .floating-action-bar {
+    left: var(--spacing-md, 1rem);
+    right: var(--spacing-md, 1rem);
+    transform: none;
+    bottom: var(--spacing-md, 1rem);
+  }
+
+  .floating-action-bar-content {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .floating-action-bar-info {
+    border-right: none;
+    padding-right: 0;
+  }
+
+  .floating-action-bar-actions {
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    flex: 1;
+    justify-content: center;
+    min-width: 100px;
+  }
+}

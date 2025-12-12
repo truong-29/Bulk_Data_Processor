@@ -1,0 +1,14 @@
+# Browsers that we support
+# Requirements: 5.1 - Cross-browser compatibility
+
+# Modern browsers - last 2 versions
+last 2 Chrome versions
+last 2 Firefox versions
+last 2 Safari versions
+last 2 Edge versions
+
+# Exclude dead browsers
+not dead
+
+# Include browsers with > 0.5% market share
+> 0.5%
