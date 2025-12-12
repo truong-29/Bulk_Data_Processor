@@ -23,7 +23,7 @@ A high-performance bulk data processing system with Event-Driven architecture an
 | Database | PostgreSQL 15 |
 | Cache/Queue | Redis 7 |
 | Real-time | Socket.IO |
-| Frontend | React 18, Vite, TypeScript |
+| Frontend | React 18, Vite 5, TypeScript 5 |
 | Testing | Jest, Vitest, fast-check (PBT) |
 
 ## System Requirements
@@ -70,6 +70,8 @@ Interactive menu: Start/Stop/Restart/Status/Setup/Metrics/Auto-Scaling
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `PORT` | Backend server port | 3000 |
+| `NODE_ENV` | Environment mode | development |
+| `FRONTEND_URL` | Frontend URL for CORS | http://localhost:3001 |
 | `DB_HOST` | PostgreSQL host | localhost |
 | `DB_PORT` | PostgreSQL port | 5432 |
 | `DB_USERNAME` | Database username | postgres |
@@ -78,12 +80,23 @@ Interactive menu: Start/Stop/Restart/Status/Setup/Metrics/Auto-Scaling
 | `REDIS_HOST` | Redis host | localhost |
 | `REDIS_PORT` | Redis port | 6379 |
 | `QUEUE_BATCH_SIZE` | Rows per batch | 500 |
+| `QUEUE_RETRY_ATTEMPTS` | Retry attempts on failure | 3 |
 | `MAX_FILE_SIZE` | Max file size (bytes) | 104857600 |
+| `UPLOAD_DIR` | Upload directory | ./uploads |
 | `AUTO_SCALING_ENABLED` | Enable auto-scaling | true |
 | `AUTO_SCALE_CPU_HIGH` | CPU threshold to scale down (%) | 80 |
+| `AUTO_SCALE_CPU_LOW` | CPU threshold to scale up (%) | 40 |
 | `AUTO_SCALE_MEMORY_HIGH` | Memory threshold to scale down (%) | 80 |
+| `AUTO_SCALE_MEMORY_LOW` | Memory threshold to scale up (%) | 50 |
 | `AUTO_SCALE_MIN_WORKERS` | Minimum worker concurrency | 1 |
 | `AUTO_SCALE_MAX_WORKERS` | Maximum worker concurrency | 10 |
+| `AUTO_SCALE_MIN_BATCH` | Minimum batch size | 50 |
+| `AUTO_SCALE_MAX_BATCH` | Maximum batch size | 1000 |
+| `AUTO_SCALE_MIN_DB_POOL` | Minimum DB pool size | 2 |
+| `AUTO_SCALE_MAX_DB_POOL` | Maximum DB pool size | 20 |
+| `AUTO_SCALE_CHECK_INTERVAL` | Check interval (ms) | 5000 |
+| `AUTO_SCALE_COOLDOWN` | Cooldown between scaling (ms) | 10000 |
+| `AUTO_SCALE_STEP` | Scaling step percentage | 20 |
 
 ## API Reference
 
@@ -147,39 +160,135 @@ Interactive menu: Start/Stop/Restart/Status/Setup/Metrics/Auto-Scaling
 
 ```
 bulk-data-processor/
-├── src/
-│   ├── config/              # Configuration (database, redis, queue)
-│   ├── database/            # Database module & migrations
-│   ├── entities/            # TypeORM entities
-│   ├── repositories/        # Data access layer
-│   ├── queue/               # BullMQ queue & workers
-│   ├── stream/              # Stream processing & batching
-│   ├── upload/              # Upload controller & service
-│   ├── validation/          # Data validation rules
-│   ├── websocket/           # WebSocket gateway & progress
-│   ├── system/              # System metrics
-│   └── dynamic-schema/      # Dynamic schema management
-│       ├── controllers/     # REST API controllers
-│       ├── services/        # Business logic
-│       ├── repositories/    # Data access
-│       ├── entities/        # Schema & Dataset entities
-│       └── dto/             # Data transfer objects
-├── client/
+├── src/                          # Backend source code
+│   ├── config/                   # Configuration (database, redis, queue)
+│   │   ├── database.config.ts
+│   │   ├── queue.config.ts
+│   │   └── redis.config.ts
+│   ├── database/                 # Database module
+│   │   └── database.module.ts
+│   ├── entities/                 # TypeORM entities
+│   │   ├── import-error.entity.ts
+│   │   ├── product.entity.ts
+│   │   ├── upload-session.entity.ts
+│   │   └── upload-status.enum.ts
+│   ├── repositories/             # Data access layer
+│   │   ├── import-error.repository.ts
+│   │   ├── product.repository.ts
+│   │   └── upload-session.repository.ts
+│   ├── queue/                    # BullMQ queue & workers
+│   │   ├── adaptive-worker.service.ts
+│   │   ├── queue.service.ts
+│   │   └── worker.service.ts
+│   ├── stream/                   # Stream processing & batching
+│   │   ├── batch.service.ts
+│   │   └── stream-processor.service.ts
+│   ├── upload/                   # Upload controller & service
+│   │   ├── upload.controller.ts
+│   │   └── upload.service.ts
+│   ├── validation/               # Data validation rules
+│   │   └── validation.service.ts
+│   ├── websocket/                # WebSocket gateway & progress
+│   │   ├── adaptive-interval.service.ts
+│   │   ├── db-batch-updater.service.ts
+│   │   ├── optimized-progress.service.ts
+│   │   ├── percentage-threshold.service.ts
+│   │   ├── progress.service.ts
+│   │   ├── throttler.service.ts
+│   │   └── websocket.gateway.ts
+│   ├── system/                   # System metrics & auto-scaling
+│   │   ├── auto-scaling.config.ts
+│   │   ├── auto-scaling.service.ts
+│   │   ├── scaling-coordinator.service.ts
+│   │   ├── system.controller.ts
+│   │   └── system.service.ts
+│   ├── dynamic-schema/           # Dynamic schema management
+│   │   ├── controllers/
+│   │   │   ├── data.controller.ts
+│   │   │   ├── dataset.controller.ts
+│   │   │   ├── export.controller.ts
+│   │   │   └── schema.controller.ts
+│   │   ├── services/
+│   │   │   ├── dataset.service.ts
+│   │   │   ├── dynamic-data.service.ts
+│   │   │   ├── dynamic-table.service.ts
+│   │   │   ├── dynamic-validation.service.ts
+│   │   │   ├── schema-matching.service.ts
+│   │   │   ├── schema.service.ts
+│   │   │   └── type-detection.service.ts
+│   │   ├── repositories/
+│   │   │   ├── dataset.repository.ts
+│   │   │   └── schema.repository.ts
+│   │   ├── entities/
+│   │   │   ├── data-schema.entity.ts
+│   │   │   └── dataset.entity.ts
+│   │   ├── dto/
+│   │   └── types/
+│   │       └── column-definition.types.ts
+│   ├── app.module.ts
+│   ├── app.controller.ts
+│   ├── app.service.ts
+│   └── main.ts
+├── client/                       # Frontend source code
 │   └── src/
-│       ├── components/      # React components
-│       │   ├── common/      # Shared components
-│       │   ├── datasets/    # Dataset components
-│       │   └── schemas/     # Schema components
-│       ├── pages/           # Page components
-│       ├── hooks/           # Custom hooks
-│       ├── services/        # API services
-│       ├── styles/          # Global styles
-│       └── types/           # TypeScript definitions
-├── test_data/               # Sample test files
-├── uploads/                 # Uploaded files storage
-├── app.bat                  # Control panel script (Windows)
-├── app.sh                   # Control panel script (Linux/macOS)
-└── docker-compose.yml       # PostgreSQL & Redis services
+│       ├── components/           # React components
+│       │   ├── common/           # Shared components
+│       │   │   ├── DotsSpinner.tsx
+│       │   │   ├── EmptyState.tsx
+│       │   │   ├── FloatingActionBar.tsx
+│       │   │   ├── MobileActionsDropdown.tsx
+│       │   │   ├── SkeletonCard.tsx
+│       │   │   └── StatsCard.tsx
+│       │   ├── datasets/         # Dataset components
+│       │   │   ├── DatasetCard.tsx
+│       │   │   └── DatasetHeader.tsx
+│       │   ├── schemas/          # Schema components
+│       │   │   └── SchemaCard.tsx
+│       │   ├── AutoScalingStatus.tsx
+│       │   ├── ColumnComparisonTable.tsx
+│       │   ├── DataTable.tsx
+│       │   ├── DynamicFileUpload.tsx
+│       │   ├── ErrorTable.tsx
+│       │   ├── FileUpload.tsx
+│       │   ├── FilterPanel.tsx
+│       │   ├── ImportProgress.tsx
+│       │   ├── InlineEditor.tsx
+│       │   ├── ProgressBar.tsx
+│       │   ├── SchemaConfigurator.tsx
+│       │   ├── SchemaMatchSelector.tsx
+│       │   └── SystemMetrics.tsx
+│       ├── pages/                # Page components
+│       │   ├── DatasetDetail.tsx
+│       │   ├── DatasetList.tsx
+│       │   ├── SchemaEditor.tsx
+│       │   └── SchemaList.tsx
+│       ├── hooks/                # Custom hooks
+│       │   ├── useOptimizedProgress.ts
+│       │   ├── useSchemaPreview.ts
+│       │   ├── useSystemMetrics.ts
+│       │   └── useWebSocket.ts
+│       ├── services/             # API services
+│       │   └── api.ts
+│       ├── styles/               # Global styles
+│       │   ├── cross-browser.css
+│       │   ├── responsive.css
+│       │   └── variables.css
+│       ├── types/                # TypeScript definitions
+│       │   ├── index.ts
+│       │   └── schema.types.ts
+│       ├── test/                 # Test setup
+│       │   └── setup.ts
+│       ├── App.tsx
+│       ├── main.tsx
+│       └── index.css
+├── test_data/                    # Sample test files
+├── uploads/                      # Uploaded files storage
+├── app.bat                       # Control panel script (Windows)
+├── app.sh                        # Control panel script (Linux/macOS)
+├── docker-compose.yml            # PostgreSQL & Redis services
+├── .env.example                  # Environment template
+├── package.json                  # Backend dependencies
+└── client/package.json           # Frontend dependencies
 ```
 
 ## Scripts
@@ -187,11 +296,15 @@ bulk-data-processor/
 ### Backend
 
 ```bash
-npm run start:dev    # Development with hot-reload
-npm run start:prod   # Production mode
 npm run build        # Build production
+npm run start        # Start production
+npm run start:dev    # Development with hot-reload
+npm run start:debug  # Debug mode with hot-reload
+npm run start:prod   # Production mode
 npm run test         # Run unit tests
+npm run test:watch   # Run tests in watch mode
 npm run test:cov     # Tests with coverage report
+npm run test:e2e     # End-to-end tests
 npm run lint         # ESLint check & fix
 npm run format       # Prettier format
 ```
@@ -200,25 +313,32 @@ npm run format       # Prettier format
 
 ```bash
 cd client
-npm run dev          # Development server
+npm run dev          # Development server (port 3001)
 npm run build        # Production build
-npm run test         # Run tests
 npm run preview      # Preview production build
+npm run test         # Run tests (single run)
+npm run test:watch   # Run tests in watch mode
 ```
 
 ## Testing
 
-The project uses a combination of Unit Tests and Property-Based Testing (PBT):
+The project uses a combination of Unit Tests and Property-Based Testing (PBT) with fast-check:
 
 ```bash
 # Backend tests
 npm run test                         # All tests
 npm run test -- --grep "spec"        # Unit tests only
 npm run test -- --grep "properties"  # PBT tests only
+npm run test:cov                     # With coverage
 
 # Frontend tests
 cd client && npm run test
 ```
+
+### Test Files Structure
+- `*.spec.ts` - Unit tests
+- `*.properties.spec.ts` - Property-based tests
+- `*.test.tsx` - React component tests
 
 ## Data Flow
 
@@ -241,53 +361,54 @@ cd client && npm run test
 
 ## Auto-Scaling
 
-Hệ thống tự động điều chỉnh tải dựa trên CPU và RAM để đảm bảo hiệu suất ổn định.
+The system automatically adjusts load based on CPU and RAM to ensure stable performance.
 
-### Cách hoạt động
+### How It Works
 
-- **Monitoring**: Kiểm tra CPU/RAM mỗi 5 giây (có thể cấu hình)
-- **Scale Down**: Khi CPU > 80% hoặc RAM > 80%, giảm workers, batch size, DB pool
-- **Scale Up**: Khi CPU < 40% và RAM < 50%, tăng tài nguyên để xử lý nhanh hơn
-- **Cooldown**: Chờ 10 giây giữa các lần điều chỉnh để tránh dao động
+- **Monitoring**: Check CPU/RAM every 5 seconds (configurable)
+- **Scale Down**: When CPU > 80% or RAM > 80%, reduce workers, batch size, DB pool
+- **Scale Up**: When CPU < 40% and RAM < 50%, increase resources for faster processing
+- **Cooldown**: Wait 10 seconds between adjustments to avoid fluctuations
 
-### Các thông số điều chỉnh
+### Adjustable Parameters
 
-| Thông số | Mô tả | Min | Max |
-|----------|-------|-----|-----|
-| Worker Concurrency | Số workers xử lý đồng thời | 1 | 10 |
-| Batch Size | Số records mỗi batch | 50 | 1000 |
-| DB Pool Size | Số connections database | 2 | 20 |
-| Throttle Interval | Khoảng cách giữa WebSocket messages | 50ms | 500ms |
+| Parameter | Description | Min | Max |
+|-----------|-------------|-----|-----|
+| Worker Concurrency | Number of concurrent workers | 1 | 10 |
+| Batch Size | Records per batch | 50 | 1000 |
+| DB Pool Size | Database connections | 2 | 20 |
+| Throttle Interval | Interval between WebSocket messages | 50ms | 500ms |
 
 ### API Endpoints
 
 ```bash
-# Xem trạng thái auto-scaling
+# View auto-scaling status
 GET /system/auto-scaling
 
-# Bật/tắt auto-scaling
+# Enable/disable auto-scaling
 POST /system/auto-scaling/toggle
 Body: { "enabled": true }
 
-# Cập nhật ngưỡng
+# Update thresholds
 PATCH /system/auto-scaling/config
 Body: { "cpuHighThreshold": 75, "memoryHighThreshold": 75 }
 
-# Force scale (để test)
+# Force scale (for testing)
 POST /system/auto-scaling/force
-Body: { "action": "down" }  # hoặc "up"
+Body: { "action": "down" }  # or "up"
 ```
 
-### Cấu hình qua Environment Variables
+### Configuration via Environment Variables
 
 ```env
 AUTO_SCALING_ENABLED=true
-AUTO_SCALE_CPU_HIGH=80        # Giảm tải khi CPU > 80%
-AUTO_SCALE_CPU_LOW=40         # Tăng tải khi CPU < 40%
-AUTO_SCALE_MEMORY_HIGH=80     # Giảm tải khi RAM > 80%
-AUTO_SCALE_MEMORY_LOW=50      # Tăng tải khi RAM < 50%
-AUTO_SCALE_CHECK_INTERVAL=5000  # Kiểm tra mỗi 5 giây
-AUTO_SCALE_COOLDOWN=10000     # Chờ 10 giây giữa các lần scale
+AUTO_SCALE_CPU_HIGH=80        # Scale down when CPU > 80%
+AUTO_SCALE_CPU_LOW=40         # Scale up when CPU < 40%
+AUTO_SCALE_MEMORY_HIGH=80     # Scale down when RAM > 80%
+AUTO_SCALE_MEMORY_LOW=50      # Scale up when RAM < 50%
+AUTO_SCALE_CHECK_INTERVAL=5000  # Check every 5 seconds
+AUTO_SCALE_COOLDOWN=10000     # Wait 10 seconds between scaling
+AUTO_SCALE_STEP=20            # Scaling step percentage
 ```
 
 ## Features Overview
@@ -310,6 +431,12 @@ AUTO_SCALE_COOLDOWN=10000     # Chờ 10 giây giữa các lần scale
 - Schema preview and configuration
 - Real-time progress tracking
 - Error reporting with row details
+
+### Progress Optimization
+- Adaptive throttling based on system load
+- Percentage threshold filtering
+- Database batch updates
+- Client-side interpolation
 
 ## Test Data
 
@@ -337,6 +464,31 @@ docker-compose up -d
 ### WebSocket not connecting
 - Ensure `FRONTEND_URL` in `.env` matches frontend URL
 - Check CORS settings
+
+### Memory issues with large files
+- Reduce `QUEUE_BATCH_SIZE` in `.env`
+- Enable auto-scaling: `AUTO_SCALING_ENABLED=true`
+
+## Dependencies
+
+### Backend (NestJS)
+- @nestjs/common, @nestjs/core, @nestjs/config
+- @nestjs/typeorm, @nestjs/websockets, @nestjs/platform-socket.io
+- @nestjs/event-emitter
+- bullmq, ioredis
+- typeorm, pg
+- csv-parser, xlsx
+- multer
+
+### Frontend (React)
+- react, react-dom, react-router-dom
+- axios
+- socket.io-client
+
+### Testing
+- jest, vitest
+- @testing-library/react, @testing-library/jest-dom
+- fast-check (Property-Based Testing)
 
 ## License
 
